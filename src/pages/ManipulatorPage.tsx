@@ -1,17 +1,16 @@
-import { useState, type ChangeEvent } from 'react'
+import { JointSliders } from '../components/JointSliders'
 import { RobotCanvas } from '../components/RobotCanvas'
 import { SimulationPage } from '../components/SimulationPage'
-import { jointLimits } from '../simulation'
-
-const jointNames = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']
+import { ui } from '../state/uiState'
+import { useSlice } from '../state/useSlice'
 
 export function ManipulatorPage() {
-  const [jointAngles, setJointAngles] = useState<number[]>([0, 0, 0, 0, 0, 0])
+  const jointAngles = useSlice(ui.manipulatorJoints)
+  const endEffector = useSlice(ui.endEffector)
 
-  const handleJointChange = (jointIndex: number, event: ChangeEvent<HTMLInputElement>) => {
-    const nextAngle = Number(event.target.value)
-    setJointAngles((currentAngles) =>
-      currentAngles.map((angle, index) => (index === jointIndex ? nextAngle : angle)),
+  const handleJointChange = (jointIndex: number, angle: number) => {
+    ui.manipulatorJoints.set(
+      jointAngles.map((current, index) => (index === jointIndex ? angle : current)),
     )
   }
 
@@ -20,37 +19,21 @@ export function ManipulatorPage() {
       title="Six degree of freedom manipulator"
       description="Move each joint with its slider. The model keeps the manipulator chain in the provided GLB asset."
       sidebarContent={
-        <section className="panel-card" aria-label="Joint positions">
-          <h3>Joint positions</h3>
-          <div className="control-stack">
-            {jointNames.map((jointName, jointIndex) => {
-              const limits = jointLimits[jointIndex]
-              const angle = jointAngles[jointIndex] ?? 0
-
-              return (
-                <label key={jointName} htmlFor={`joint-${jointIndex + 1}`}>
-                  <span>
-                    {jointName}{' '}
-                    <span className="control-value">{angle.toFixed(2)} rad</span>
-                  </span>
-                  <input
-                    id={`joint-${jointIndex + 1}`}
-                    aria-label={`${jointName} angle`}
-                    type="range"
-                    min={limits?.min ?? -Math.PI}
-                    max={limits?.max ?? Math.PI}
-                    step="0.01"
-                    value={angle}
-                    onChange={(event) => handleJointChange(jointIndex, event)}
-                  />
-                </label>
-              )
-            })}
+        <>
+          <section className="panel-card" aria-label="Joint positions">
+            <h3>Joint positions</h3>
+            <JointSliders angles={jointAngles} onChange={handleJointChange} />
+          </section>
+          <div className="summary-chip">
+            Flange position (m):{' '}
+            <strong data-testid="end-effector">
+              {endEffector.x.toFixed(3)}, {endEffector.y.toFixed(3)}, {endEffector.z.toFixed(3)}
+            </strong>
           </div>
-        </section>
+        </>
       }
     >
-      <RobotCanvas page="manipulator" jointAngles={jointAngles} />
+      <RobotCanvas page="manipulator" />
     </SimulationPage>
   )
 }
