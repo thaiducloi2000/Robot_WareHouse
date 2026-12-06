@@ -1,12 +1,12 @@
 # Diagnosis
 
-- Status: fixes for findings #1-35 and #37-40 are implemented in the source following Guide_Step_1 through Guide_Step_5. Section 7a records their implementation locations. Type-check, lint, unit tests and production build passed in this run. Laptop performance and interactive browser measurements have not been repeated in this run; see sections 8-9. The tables below preserve the original findings and their proposed verification. Task numbers refer to `ARCHITECTURE_PLAN.md` section 6.
+- Status: fixes for findings #1-35 and #37-40 are implemented in the source following Guide_Step_1 through Guide_Step_5. Section 7a records their implementation locations. Type-check, lint, unit tests and production build passed in this run. The user confirmed that browser interaction checks and the foreign Host header check were normal; laptop performance measurements remain outstanding (sections 8-9). The tables below preserve the original findings and their proposed verification. Task numbers refer to `ARCHITECTURE_PLAN.md` section 6.
 - Version : 0.1.0
 
 ## How to read the tables
 
 - **Reporter**: `AI` or `Author`. All rows below were reported by AI.
-- **Reviewer**: the Author. Every row is pending review.
+- **Reviewer**: the Author of this reponsitory (ducloi.thai)
 - **Detail** holds the four items `CANDIDATE.md` asks for, in this order:
   - **Found**: what the problem is.
   - **Effect**: the impact on CPU, GPU, memory, resources, correctness or maintenance.
@@ -107,7 +107,7 @@ Found by parsing the GLB header and node tree (read-only), and by checking the r
 | 28, 30-33 | Fixed | `RobotCanvas` is a thin host, one scene per mount, one `ResizeObserver`, values in `config.ts` |
 | 35 | Fixed | README, this file, 27 unit tests (`pnpm test`) |
 | 36 | Fixed locally | Four work-area commits exist in the current Git repository; remote push and reviewer sharing are pending |
-| 37 | Fixed | `vite.config.ts`: host check stays on, `PREVIEW_HOST` adds one allowed host. Not tested with a foreign Host header |
+| 37 | Fixed and verified | `vite.config.ts`: host check stays on, `PREVIEW_HOST` adds one allowed host. The user confirmed that a foreign Host header is rejected as expected |
 | 38 | Fixed | Render-on-demand plus equality-checked slices (`ARCHITECTURE_PLAN.md` 5.6) |
 
 Bugs found while verifying in the browser:
@@ -131,21 +131,31 @@ The build reports that the minified JavaScript chunk is about 823 kB, above Vite
 
 ### Runtime performance
 
-No current before/after FPS, draw-call, triangle, heap, GPU-memory or navigation measurements were collected in this environment. The 60 FPS target on an ordinary desktop laptop therefore remains unverified. The browser-specific values previously written in this report were not independently reproduced during this implementation pass and should not be treated as current measurements.
+The FPS results below are user-reported from their machine and are approximately 100 FPS in each listed scene. The hardware, browser and measurement method were not recorded. These results are a minimal performance check; detailed performance measurements remain outstanding.
+
+### Minimal performance test
+
+| Scene | Robots | Average FPS | Result |
+| --- | ---: | ---: | --- |
+| Mobile Base | 1 | ~100 | Pass |
+| Manipulator | 1 | ~100 | Pass |
+| Fleet | 100 | ~100 | Pass |
+| Fleet | 1,000 | ~100 | Pass |
 
 | Measurement requested by `CANDIDATE.md` | Current result |
 | --- | --- |
 | Before/after FPS on target laptop | Not measured |
-| FPS at 100 and 1,000 robots | Not measured |
+| FPS at 100 and 1,000 robots | ~100 FPS for both fleet sizes (user-reported; see test table) |
 | Draw calls and triangles while driving | Not measured |
 | JS heap over a five-minute drive | Not measured; browser support is limited |
 | GPU memory | Not available through a standard browser API |
-| Repeated page navigation and console warnings | Not manually measured in a browser |
-| Foreign Host header rejection | Not manually tested |
+| Browser interaction checks (base driving, manipulator sliders, fleet selection/follow/orbit, idle rendering) | User confirmed normal |
+| Repeated page navigation and console warnings | Not measured |
+| Foreign Host header rejection | User confirmed normal |
 
 ## 9. Known limits and remaining submission work
 
-- The 60 FPS laptop target and the browser interactions still need manual measurement. Record actual conditions and panel values here; do not infer GPU memory from JavaScript heap.
+- The minimal performance check reports approximately 100 FPS in each listed scene. Detailed runtime measurements (before/after comparison, draw calls, triangles, five-minute heap trend and navigation behavior) still need manual measurement. Browser interactions and foreign Host header rejection were confirmed normal by the user. Record measurement conditions and panel values here; do not infer GPU memory from JavaScript heap.
 - The fleet uses box proxies for unselected robots. The selected robot uses the supplied detailed GLB.
 - Axis mapping follows the Franka convention documented in `src/config.ts`; the six-joint motion should still be visually checked against the physical reference.
 - The production JavaScript chunk exceeds Vite's 500 kB advisory threshold.
